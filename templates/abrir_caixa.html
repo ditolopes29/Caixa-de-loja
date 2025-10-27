@@ -1,0 +1,33 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h1 class="h3">Abrir Caixa</h1>
+            </div>
+            <div class="card-body">
+                <p class="card-text">Nenhuma sessão de caixa está aberta. Informe os valores iniciais para começar.</p>
+                <form action="{{ url_for('abrir_caixa') }}" method="POST">
+                    <div class="mb-3">
+                        <label for="valor_caixa" class="form-label">Valor Inicial em Caixa (Dinheiro)</label>
+                        <div class="input-group">
+                            <span class="input-group-text">R$</span>
+                            <input type="number" step="0.01" class="form-control" id="valor_caixa" name="valor_caixa" required>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label for="valor_banco" class="form-label">Valor Inicial na Conta Bancária</label>
+                        <div class="input-group">
+                            <span class="input-group-text">R$</span>
+                            <input type="number" step="0.01" class="form-control" id="valor_banco" name="valor_banco" required>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100">Abrir Caixa</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

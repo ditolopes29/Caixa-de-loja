@@ -1,0 +1,85 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1>Frente de Caixa</h1>
+    <div>
+        Sessão iniciada em: {{ sessao.data_abertura.strftime('%d/%m/%Y %H:%M') }}
+        <a href="{{ url_for('fechar_caixa') }}" class="btn btn-warning ms-3">Fechar Caixa</a>
+    </div>
+</div>
+
+<div class="row">
+    <!-- Coluna de Produtos -->
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                Produtos Disponíveis
+            </div>
+            <div class="card-body">
+                <div class="list-group" style="max-height: 600px; overflow-y: auto;">
+                    {% for produto in produtos %}
+                    <div class="list-group-item">
+                        <div class="d-flex w-100 justify-content-between">
+                            <h5 class="mb-1">{{ produto.nome }}</h5>
+                            <small>R$ {{ "%.2f"|format(produto.preco) }}</small>
+                        </div>
+                        <p class="mb-1">{{ produto.descricao }}</p>
+                        <form action="{{ url_for('adicionar_item_venda') }}" method="POST" class="d-flex">
+                            <input type="hidden" name="produto_id" value="{{ produto.id }}">
+                            <input type="number" name="quantidade" class="form-control form-control-sm me-2" value="1" min="1" style="width: 70px;">
+                            <button type="submit" class="btn btn-sm btn-primary" {% if not venda_ativa %}disabled{% endif %}>Adicionar</button>
+                        </form>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Coluna da Venda Atual -->
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                Venda Atual
+            </div>
+            <div class="card-body">
+                {% if not venda_ativa %}
+                    <form action="{{ url_for('nova_venda') }}" method="POST">
+                        <button type="submit" class="btn btn-success w-100">Iniciar Nova Venda</button>
+                    </form>
+                {% else %}
+                    <ul class="list-group mb-3">
+                        {% set subtotal = 0 %}
+                        {% for item in venda_ativa.itens %}
+                            <li class="list-group-item d-flex justify-content-between align-items-center">
+                                <div>
+                                    <strong>{{ item.produto.nome }}</strong><br>
+                                    <small>{{ item.quantidade }} x R$ {{ "%.2f"|format(item.preco_unitario) }}</small>
+                                </div>
+                                <span>R$ {{ "%.2f"|format(item.quantidade * item.preco_unitario) }}</span>
+                            </li>
+                            {% set subtotal = subtotal + (item.quantidade * item.preco_unitario) %}
+                        {% endfor %}
+                        <li class="list-group-item d-flex justify-content-between bg-light">
+                            <strong>Subtotal</strong>
+                            <span><strong>R$ {{ "%.2f"|format(subtotal) }}</strong></span>
+                        </li>
+                    </ul>
+
+                    <form action="{{ url_for('finalizar_venda') }}" method="POST">
+                        <div class="mb-3">
+                            <label for="taxa_entrega" class="form-label">Taxa de Entrega</label>
+                            <div class="input-group">
+                                <span class="input-group-text">R$</span>
+                                <input type="number" step="0.01" class="form-control" name="taxa_entrega" value="0.00">
+                            </div>
+                        </div>
+                        <button type="submit" class="btn btn-success w-100">Finalizar Venda</button>
+                    </form>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

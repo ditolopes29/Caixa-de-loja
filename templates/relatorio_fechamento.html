@@ -1,0 +1,82 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <h1 class="h3 mb-0">Relatório de Fechamento de Caixa</h1>
+        <button class="btn btn-secondary" onclick="window.print();"><i class="bi bi-printer"></i> Imprimir</button>
+    </div>
+    <div class="card-body">
+        <h5 class="card-title">Detalhes da Sessão</h5>
+        <p><strong>ID da Sessão:</strong> {{ sessao.id }}</p>
+        <p><strong>Período:</strong> De {{ sessao.data_abertura.strftime('%d/%m/%Y %H:%M') }} a {{ sessao.data_fechamento.strftime('%d/%m/%Y %H:%M') }}</p>
+
+        <hr>
+
+        <div class="row">
+            <div class="col-md-6">
+                <h5>Valores Declarados</h5>
+                <ul class="list-group">
+                    <li class="list-group-item"><strong>Inicial Caixa:</strong> R$ {{ "%.2f"|format(sessao.valor_inicial_caixa) }}</li>
+                    <li class="list-group-item"><strong>Inicial Banco:</strong> R$ {{ "%.2f"|format(sessao.valor_inicial_banco) }}</li>
+                    <li class="list-group-item"><strong>Final Caixa:</strong> R$ {{ "%.2f"|format(sessao.valor_final_caixa) }}</li>
+                    <li class="list-group-item"><strong>Final Banco:</strong> R$ {{ "%.2f"|format(sessao.valor_final_banco) }}</li>
+                </ul>
+            </div>
+            <div class="col-md-6">
+                <h5>Resultados da Sessão</h5>
+                <ul class="list-group">
+                    <li class="list-group-item text-success"><strong>Total de Vendas:</strong> R$ {{ "%.2f"|format(total_vendas) }}</li>
+                    <li class="list-group-item text-info"><strong>Total de Taxas de Entrega:</strong> R$ {{ "%.2f"|format(total_entregas) }}</li>
+                    {% set diff_caixa = sessao.valor_final_caixa - sessao.valor_inicial_caixa %}
+                    <li class="list-group-item">
+                        <strong>Diferença no Caixa:</strong>
+                        <span class="badge bg-{% if diff_caixa < total_vendas - total_entregas %}warning{% elif diff_caixa > total_vendas - total_entregas %}info{% else %}success{% endif %}">
+                            R$ {{ "%.2f"|format(diff_caixa) }}
+                        </span>
+                    </li>
+                     <li class="list-group-item">
+                        <strong>(Esperado no Caixa: R$ {{ "%.2f"|format(total_vendas - total_entregas) }})</strong>
+                    </li>
+                </ul>
+            </div>
+        </div>
+
+        <hr>
+
+        <h5 class="mt-4">Vendas Realizadas na Sessão</h5>
+        <table class="table table-sm table-striped">
+            <thead>
+                <tr>
+                    <th>ID da Venda</th>
+                    <th>Data</th>
+                    <th>Itens</th>
+                    <th>Taxa Entrega</th>
+                    <th>Total</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for venda in vendas %}
+                <tr>
+                    <td>{{ venda.id }}</td>
+                    <td>{{ venda.data.strftime('%d/%m/%Y %H:%M') }}</td>
+                    <td>
+                        <ul class="list-unstyled mb-0">
+                        {% for item in venda.itens %}
+                            <li>{{ item.quantidade }}x {{ item.produto.nome }}</li>
+                        {% endfor %}
+                        </ul>
+                    </td>
+                    <td>R$ {{ "%.2f"|format(venda.taxa_entrega) }}</td>
+                    <td>R$ {{ "%.2f"|format(venda.total) }}</td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="5" class="text-center">Nenhuma venda nesta sessão.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
